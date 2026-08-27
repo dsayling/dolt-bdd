@@ -1,0 +1,31 @@
+#!/bin/sh
+# dolt-bdd pre-commit hook: keep .bdd/meta JSONL in sync with feature files.
+# Installed by `bdd init`. Safe no-op when bdd is not installed or .bdd/ is absent.
+
+if ! command -v bdd >/dev/null 2>&1; then
+    exit 0
+fi
+
+if [ ! -d .bdd ]; then
+    exit 0
+fi
+
+if ! bdd sync; then
+    echo "dolt-bdd: 'bdd sync' failed; commit aborted." >&2
+    echo "dolt-bdd: fix the reported errors (or run 'bdd sync' manually) and retry." >&2
+    exit 1
+fi
+
+git add .bdd/meta
+
+# Stage the features dir too if sync touched it.
+features_dir="features"
+if [ -f .bdd/config.toml ]; then
+    configured=$(sed -n 's/^features_dir *= *"\(.*\)"/\1/p' .bdd/config.toml)
+    [ -n "$configured" ] && features_dir="$configured"
+fi
+if [ -d "$features_dir" ] && ! git diff --quiet -- "$features_dir" 2>/dev/null; then
+    git add "$features_dir"
+fi
+
+exit 0

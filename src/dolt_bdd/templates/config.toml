@@ -1,0 +1,7 @@
+# dolt-bdd configuration
+features_dir = "features"
+scanners = ["pytest-bdd", "behave"]
+# Local embedding model for semantic matching (requires `dolt-bdd[semantic]`)
+embedding_model = "minishlab/potion-base-8M"
+# Fuzzy-match score (0-100) at or above which two steps are flagged as near-duplicates
+duplicate_threshold = 82
